@@ -117,7 +117,10 @@ def standardize_lora_key_format(lora_sd):
             k = k.replace("_ffn_net_0_proj", ".ffn.0")
             k = k.replace("_ffn_net_2", ".ffn.2")
             k = k.replace("to_out_0", "o")
-        # Diffusers format
+        is_diffusers_wan = k.startswith('transformer.blocks.')
+        if is_diffusers_wan:
+            k = k.replace('.ffn.net.0.proj.', '.ffn.0.')
+            k = k.replace('.ffn.net.2.', '.ffn.2.')
         if k.startswith('transformer.'):
             k = k.replace('transformer.', 'diffusion_model.')
         if k.startswith('pipe.dit.'): #unianimate-dit/diffsynth
@@ -247,7 +250,7 @@ def standardize_lora_key_format(lora_sd):
 
         # Finetrainer format
         if '.attn1.' in k:
-            k = k.replace('.attn1.', '.cross_attn.')
+            k = k.replace('.attn1.', '.self_attn.' if is_diffusers_wan else '.cross_attn.')
             k = k.replace('.to_k.', '.k.')
             k = k.replace('.to_q.', '.q.')
             k = k.replace('.to_v.', '.v.')
